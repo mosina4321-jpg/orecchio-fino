@@ -123,7 +123,9 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
 
   var token = { access: lsGet("of_access"), refresh: lsGet("of_refresh"), exp: parseInt(lsGet("of_exp") || "0", 10) };
   var me = null, player = null, deviceId = null, sdkPromise = null, stopTimer = null;
-  var st = { clip: 5, rounds: 8, playlists: [], pool: [], plName: "", g: null };
+  var STEPS = [[1, 3, 5], [3, 5, 10]];
+  var st = { mode: 0, rounds: 8, playlists: [], pool: [], plName: "", g: null };
+  function clipSecs(listens) { var s = STEPS[st.mode]; return s[Math.min(Math.max(listens, 1), s.length) - 1]; }
 
   // ---------- Accesso a Spotify (PKCE, nessun server) ----------
   function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
@@ -242,8 +244,9 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
     var rounds = [8, 12, 20].filter(function (n) { return n <= maxR; }); if (!rounds.length || rounds.indexOf(maxR) < 0 && maxR < 8) rounds.push(maxR);
     if (rounds.indexOf(st.rounds) < 0) st.rounds = rounds[rounds.length - 1];
     var h = '<h1>' + esc(st.plName) + '</h1><p class="lead">' + st.pool.length + ' brani utilizzabili.</p><div class="card stack">' +
-      '<div class="stack"><span class="label">Durata dell\'ascolto</span><div class="seg">' +
-      [3, 5, 10].map(function (s) { return '<button data-act="clip" data-v="' + s + '" aria-pressed="' + (st.clip === s) + '">' + s + ' secondi</button>'; }).join("") + '</div></div>' +
+      '<div class="stack"><span class="label">Durata degli ascolti</span><div class="seg">' +
+      STEPS.map(function (s, k) { return '<button data-act="clip" data-v="' + k + '" aria-pressed="' + (st.mode === k) + '">' + s.join(" · ") + ' secondi</button>'; }).join("") + '</div>' +
+      '<p class="hint">Il primo ascolto dura ' + STEPS[st.mode][0] + ' s, il secondo ' + STEPS[st.mode][1] + ' s, dal terzo in poi ' + STEPS[st.mode][2] + ' s.</p></div>' +
       '<div class="stack"><span class="label">Numero di brani</span><div class="seg">' +
       rounds.map(function (n) { return '<button data-act="rounds" data-v="' + n + '" aria-pressed="' + (st.rounds === n) + '">' + n + '</button>'; }).join("") + '</div></div>' +
       '<p class="hint">Titolo giusto: 100 punti al primo ascolto, 20 in meno per ogni riascolto (minimo 40). Anno giusto: 50 punti.</p></div>' +
@@ -294,7 +297,7 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
     var btn = document.getElementById("play"); if (!btn) return;
     var r = g.cur, answered = g.stage !== "title";
     btn.disabled = g.playing;
-    document.getElementById("pl1").textContent = g.playing ? "In riproduzione" : (r.listens ? "Riascolta" : "Ascolta");
+    document.getElementById("pl1").textContent = g.playing ? "In riproduzione" : ((r.listens ? "Riascolta" : "Ascolta") + " · " + clipSecs(r.listens + 1) + " s");
     document.getElementById("pl2").textContent = r.listens ? "Ascolti: " + r.listens : "Nessun ascolto ancora";
     var can = !answered && r.listens > 0 && !g.playing;
     var o = document.querySelectorAll("#titleOpts .opt"); for (var i = 0; i < o.length; i++) o[i].disabled = !can;
@@ -321,7 +324,7 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
       shuffle([-12, -8, -5, -3, -2, -1, 1, 2, 3, 5, 8, 12]).forEach(function (d) { var y = year + d; if (ys.length < 4 && y <= now && y >= 1950 && ys.indexOf(y) < 0) ys.push(y); });
       yearOpts = ys.sort(function (a, b) { return a - b; });
     }
-    var dur = track.duration_ms || 180000, clip = st.clip * 1000;
+    var dur = track.duration_ms || 180000, clip = Math.max.apply(null, STEPS[st.mode]) * 1000;
     var lo = Math.floor(dur * 0.08), hi = Math.max(lo, Math.floor(dur * 0.7) - clip);
     return { track: track, pos: lo + Math.floor(Math.random() * (hi - lo + 1)), titleOpts: shuffle(others.concat([{ t: label(track), ok: true }])), year: year, yearOpts: yearOpts, listens: 0, picked: null, yPicked: null, titlePts: 0, yearPts: 0 };
   }
@@ -329,17 +332,25 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
     var g = st.g; stopClip(); g.cur = g.rounds[g.i]; g.stage = "title"; g.playing = false; g.err = "";
     viewQuestion(); window.scrollTo(0, 0);
   }
+  async function waitPlaying(uri, pos) {
+    // Aspetta che Spotify stia davvero suonando, così anche 1 secondo dura 1 secondo.
+    for (var n = 0; n < 30; n++) {
+      try { var s = await player.getCurrentState(); if (s && !s.paused && s.track_window.current_track.uri === uri && s.position >= pos - 100) return; } catch (e) {}
+      await new Promise(function (res) { setTimeout(res, 100); });
+    }
+  }
   function stopClip() { clearTimeout(stopTimer); try { if (player) player.pause(); } catch (e) {} if (st.g) st.g.playing = false; }
 
   async function playClip() {
     var g = st.g, r = g.cur; if (g.playing) return;
-    g.err = ""; g.playing = true; r.listens++; syncPlay();
+    g.err = ""; g.playing = true; r.listens++; var secs = clipSecs(r.listens); syncPlay();
     var bar = document.getElementById("clipbar");
     try {
       await api("/me/player/play?device_id=" + encodeURIComponent(deviceId), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uris: [r.track.uri], position_ms: r.pos }) });
-      if (bar) { bar.style.transition = "none"; bar.style.width = "0"; void bar.offsetWidth; bar.style.transition = "width " + st.clip + "s linear"; bar.style.width = "100%"; }
+      await waitPlaying(r.track.uri, r.pos);
+      if (bar) { bar.style.transition = "none"; bar.style.width = "0"; void bar.offsetWidth; bar.style.transition = "width " + secs + "s linear"; bar.style.width = "100%"; }
       clearTimeout(stopTimer);
-      stopTimer = setTimeout(function () { try { player.pause(); } catch (e) {} g.playing = false; if (bar) { bar.style.transition = "none"; bar.style.width = "0"; } syncPlay(); }, st.clip * 1000);
+      stopTimer = setTimeout(function () { try { player.pause(); } catch (e) {} g.playing = false; if (bar) { bar.style.transition = "none"; bar.style.width = "0"; } syncPlay(); }, secs * 1000);
     } catch (e) {
       g.playing = false; r.listens = Math.max(0, r.listens - 1);
       g.err = e.status === 404 ? "Il player di Spotify non risponde. Riprova tra un attimo." : "Non riesco a far partire il brano (" + (e.status || e.message) + ").";
@@ -379,7 +390,7 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
       if (st.pool.length < 4) return viewError("Servono almeno 4 brani utilizzabili. In questa playlist ne ho trovati " + st.pool.length + ".");
       viewSettings();
     }
-    else if (act === "clip") { st.clip = v; viewSettings(); }
+    else if (act === "clip") { st.mode = v; viewSettings(); }
     else if (act === "rounds") { st.rounds = v; viewSettings(); }
     else if (act === "go") { if (player && player.activateElement) player.activateElement(); startGame(); }
     else if (act === "play") playClip();
