@@ -4,102 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Orecchio Fino Spotify</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Shrikhand&family=Space+Mono:wght@400;700&display=swap">
 <style>
+/* Tema: negozio di dischi anni '70. Fondo marrone caldo, cartoni dei dischi color crema, un vinile che gira con anello di tempo. */
 :root {
-  --bg: #EDEFF7; --surface: #FFFFFF; --surface-2: #E3E6F3; --ink: #171B33; --muted: #565C80; --line: #C9CEE6;
-  --accent: #3550E8; --accent-ink: #FFFFFF; --gold: #A56F00; --good: #0B7A53; --bad: #B8352B;
-  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #101326; --surface: #1A1F3C; --surface-2: #242A4F; --ink: #E9ECFA; --muted: #9AA2CF; --line: #2F3664;
-    --accent: #8195FF; --accent-ink: #0E1230; --gold: #F0BE4D; --good: #4FD1A0; --bad: #FF8479; color-scheme: dark; }
+  --bg: #2B1E1A; --sleeve: #EFE3C8; --sleeve-2: #E1D2AE; --ink: #241915; --ink-2: #66533F;
+  --cream: #F4E9D2; --dim: #C4B398; --orange: #CF4519; --mustard: #F2B83D; --good: #1F6F5C; --bad: #B3321F;
+  --line: rgba(36, 25, 21, .24);
+  --display: "Shrikhand", "Georgia", serif;
+  --mono: "Space Mono", ui-monospace, Menlo, Consolas, monospace;
+  --body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
-.wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 56px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-.brand { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
-.brand svg { color: var(--accent); flex: none; }
-.score { font-variant-numeric: tabular-nums; font-weight: 700; font-size: .95rem; color: var(--muted); }
-.score b { color: var(--gold); font-size: 1.1rem; }
-h1, h2 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.02em; line-height: 1.08; margin: 0; }
-h1 { font-weight: 800; font-size: clamp(2.2rem, 9vw, 3.4rem); }
-h2 { font-weight: 800; font-size: 1.5rem; }
+body { background: var(--bg) radial-gradient(900px 480px at 50% -8%, rgba(242, 184, 61, .13), transparent 62%) no-repeat; color: var(--cream); font-family: var(--body); font-size: 16px; line-height: 1.5; min-height: 100vh; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 22px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left)); }
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.brand { font-family: var(--display); font-size: 1.8rem; line-height: 1; color: var(--mustard); }
+.brand small { display: block; font-family: var(--mono); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
+.score { font-family: var(--mono); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding-top: 4px; }
+.score b { color: var(--mustard); font-size: 1.3rem; letter-spacing: 0; margin-left: 4px; font-variant-numeric: tabular-nums; }
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.08; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 9vw, 3.3rem); color: var(--cream); }
+h2 { font-size: 1.7rem; color: var(--cream); }
 p { margin: 0; }
-.lead { color: var(--muted); font-size: 1.08rem; max-width: 48ch; }
-.hint { color: var(--muted); font-size: .92rem; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
-.stack { display: flex; flex-direction: column; gap: 16px; }
-.btn { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 12px; padding: 14px 22px; background: var(--accent); color: var(--accent-ink); align-self: flex-start; }
-.btn:hover { filter: brightness(1.07); }
-.btn.ghost { background: var(--surface-2); color: var(--ink); }
-.btn.small { padding: 8px 14px; font-size: .9rem; }
-.btn:disabled { opacity: .5; cursor: default; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-input[type=text] { font: inherit; width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
-code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88rem; background: var(--surface-2); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
-ol.steps { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
-.error { color: var(--bad); font-weight: 500; }
-.seg { display: flex; gap: 8px; flex-wrap: wrap; }
-.seg button { font: inherit; font-weight: 700; cursor: pointer; padding: 10px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
-.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.label { font-weight: 700; font-size: .9rem; color: var(--muted); }
+.lead { color: var(--dim); font-size: 1.08rem; max-width: 48ch; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+.kicker { font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); font-weight: 700; }
+.sleeve { background: var(--sleeve) radial-gradient(circle at 90% 12%, transparent 0 46px, rgba(36, 25, 21, .07) 47px 48px, transparent 49px); color: var(--ink); border-radius: 8px; padding: 20px; box-shadow: 0 3px 0 rgba(0, 0, 0, .4); display: flex; flex-direction: column; gap: 14px; }
+.sleeve .hint { color: var(--ink-2); font-size: .92rem; }
+.hint { color: var(--dim); font-size: .92rem; }
+.error { color: var(--bad); font-weight: 700; }
+.lead + .error, h2 + .error { color: #FF9C86; }
 
-.progress { display: flex; align-items: center; gap: 12px; font-size: .9rem; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-.bar { flex: 1; height: 6px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 6px; width: 0; }
-.player { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.play { width: 84px; height: 84px; border-radius: 50%; border: 0; cursor: pointer; flex: none; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
-.play:disabled { cursor: default; opacity: .8; }
-.player .meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.player .meta b { font-family: var(--font-display); font-size: 1.2rem; }
-.player .meta span { color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
-.clip { height: 8px; border-radius: 8px; background: var(--surface-2); margin-top: 18px; overflow: hidden; }
-.clip i { display: block; height: 100%; width: 0; background: var(--accent); }
-.q { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; line-height: 1.2; }
-.opts { display: grid; gap: 10px; }
-.opt { font: inherit; text-align: left; cursor: pointer; display: flex; gap: 14px; align-items: center; background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px; min-width: 0; width: 100%; }
-.opt .key { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+.btn { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 999px; padding: 14px 28px; background: var(--mustard); color: var(--ink); box-shadow: 0 3px 0 #9A6F0F; align-self: flex-start; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9A6F0F; }
+.btn.ghost { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 2px var(--dim); }
+.btn.small { padding: 9px 16px; font-size: .9rem; }
+.btn:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+input[type=text] { font: inherit; width: 100%; padding: 11px 14px; border-radius: 8px; border: 2px solid var(--ink); background: #FBF5E6; color: var(--ink); }
+.mono { font-family: var(--mono); font-size: .85rem; background: rgba(36, 25, 21, .1); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+ol.steps { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg button { font: inherit; font-weight: 700; cursor: pointer; padding: 9px 16px; border-radius: 999px; border: 2px solid var(--ink); background: transparent; color: var(--ink); }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--cream); }
+.pname { display: flex; align-items: center; gap: 10px; }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; flex: none; }
+
+.progress { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums; }
+.bar { flex: 1; height: 5px; border-radius: 5px; background: rgba(244, 233, 210, .16); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--mustard); }
+.board { display: flex; gap: 8px; flex-wrap: wrap; margin: -4px 0 20px; }
+.chip { display: flex; gap: 8px; align-items: baseline; padding: 6px 14px; border-radius: 999px; color: var(--ink); font-weight: 700; font-size: .9rem; opacity: .5; }
+.chip.on { opacity: 1; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--cream); }
+.chip span { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.turn { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--cream); }
+.turn i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); }
+.turn b { font-family: var(--display); font-weight: 400; font-size: 1.45rem; letter-spacing: 0; text-transform: none; color: var(--pc); }
+
+/* Vinile */
+.deck { position: relative; width: min(76vw, 290px); aspect-ratio: 1; margin: 2px auto 0; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 2.2; }
+.ring .bg { stroke: rgba(244, 233, 210, .16); }
+.ring .fg { stroke: var(--mustard); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.disc { position: absolute; inset: 6%; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: repeating-radial-gradient(circle, #1a1512 0 1.5px, #261e19 1.5px 3px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .55), inset 0 0 0 3px #0c0908; }
+.disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 25deg, transparent 0 8%, rgba(255, 255, 255, .17) 12% 15%, transparent 19% 58%, rgba(255, 255, 255, .12) 62% 65%, transparent 69% 100%); }
+.disc.spin { animation: spin 2.4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.label { position: relative; z-index: 1; width: 36%; aspect-ratio: 1; border-radius: 50%; background: var(--orange) center / cover no-repeat; color: var(--cream); font-family: var(--mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .22); }
+.label .l1 { position: absolute; top: 14%; left: 0; right: 0; text-align: center; }
+.label b { position: absolute; bottom: 8%; left: 0; right: 0; text-align: center; font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; letter-spacing: 0; }
+.label::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9%; aspect-ratio: 1; margin: -4.5% 0 0 -4.5%; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5); }
+.play { display: flex; align-items: center; gap: 14px; align-self: center; border: 0; border-radius: 999px; padding: 12px 28px 12px 12px; background: var(--orange); color: var(--cream); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #8F2E0F; text-align: left; }
+.play:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8F2E0F; }
+.play .ico { width: 46px; height: 46px; border-radius: 50%; background: var(--cream); color: var(--orange); display: grid; place-items: center; flex: none; }
+.play .t { display: flex; flex-direction: column; line-height: 1.2; }
+.play #pl1 { font-size: 1.08rem; }
+.play #pl2 { font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.play:disabled { opacity: .75; cursor: default; box-shadow: none; }
+
+/* Elenco tracce */
+.q { font-family: var(--display); font-size: 1.45rem; line-height: 1.15; }
+.opts { display: flex; flex-direction: column; }
+.opt { font: inherit; text-align: left; cursor: pointer; display: flex; gap: 12px; align-items: center; width: 100%; color: var(--ink); background: transparent; border: 0; border-bottom: 1.5px dashed var(--line); padding: 13px 6px; min-width: 0; }
+.opts > .opt:last-child { border-bottom: 0; }
+.opt .key { font-family: var(--mono); font-weight: 700; color: var(--ink-2); width: 2.1em; flex: none; text-align: center; }
 .opt .txt { min-width: 0; overflow-wrap: anywhere; }
-.opt small { display: block; color: var(--muted); font-size: .85rem; }
-.opt:hover:not(:disabled) { border-color: var(--accent); }
-.opt:disabled { cursor: default; opacity: .55; }
-.opt.correct { opacity: 1; border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
-.opt.correct .key { background: var(--good); color: var(--surface); }
-.opt.wrong { opacity: 1; border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
-.opt.wrong .key { background: var(--bad); color: var(--surface); }
-.verdict { font-weight: 700; }
+.opt small { display: block; color: var(--ink-2); font-size: .85rem; font-family: var(--mono); }
+.opt:hover:not(:disabled) { background: rgba(242, 184, 61, .38); }
+.opt:disabled { cursor: default; color: var(--ink-2); }
+.opt.picked { background: rgba(36, 25, 21, .1); color: var(--ink); }
+.opt.picked .key { color: var(--ink); }
+.opt.correct { background: rgba(31, 111, 92, .18); color: var(--ink); }
+.opt.correct .key { color: var(--good); font-size: 1.1rem; }
+.opt.wrong { background: rgba(179, 50, 31, .14); color: var(--ink); }
+.opt.wrong .key { color: var(--bad); font-size: 1.1rem; }
+.verdict { font-weight: 700; font-size: 1.05rem; }
 .verdict.ok { color: var(--good); } .verdict.ko { color: var(--bad); }
 .reveal { display: flex; gap: 14px; align-items: center; }
-.reveal img { width: 76px; height: 76px; border-radius: 10px; object-fit: cover; flex: none; background: var(--surface-2); }
-.reveal .t { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; line-height: 1.15; overflow-wrap: anywhere; }
-.reveal .c { color: var(--muted); }
-.big { font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 14vw, 5rem); line-height: 1; font-variant-numeric: tabular-nums; }
-.big small { font-size: .35em; color: var(--muted); font-weight: 600; }
-.rank { color: var(--gold); font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; }
+.reveal img { width: 72px; height: 72px; border-radius: 4px; object-fit: cover; flex: none; background: var(--sleeve-2); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.reveal .t { font-family: var(--display); font-size: 1.25rem; line-height: 1.15; overflow-wrap: anywhere; }
+.reveal .c { color: var(--ink-2); font-size: .95rem; }
+.sorted { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sorted li { display: flex; gap: 12px; align-items: baseline; }
+.sorted .y { font-family: var(--mono); font-weight: 700; min-width: 3.2em; color: var(--orange); }
+
+.big { font-family: var(--display); font-size: clamp(3.4rem, 15vw, 5.4rem); line-height: 1; color: var(--mustard); font-variant-numeric: tabular-nums; }
+.big small { font-family: var(--mono); font-size: .24em; color: var(--dim); }
+.rank { font-family: var(--mono); font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.podium { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.podium li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 999px; color: var(--ink); font-weight: 700; }
+.podium .pos { font-family: var(--display); font-size: 1.3rem; width: 1.2em; font-weight: 400; }
+.podium .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.podium .pts { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .recap { list-style: none; padding: 0; margin: 0; display: grid; }
-.recap li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-.recap li:first-child { border-top: 0; }
+.recap li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1.5px dashed var(--line); }
+.recap li:last-child { border-bottom: 0; }
 .recap .tt { min-width: 0; overflow-wrap: anywhere; }
-.recap .pp { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.recap .pp.zero { color: var(--muted); font-weight: 500; }
-footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
-@media (prefers-reduced-motion: reduce) { .clip i { transition: none !important; } }
+.recap .pp { font-family: var(--mono); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.recap .pp.zero { color: var(--ink-2); font-weight: 400; }
+footer { margin-top: 34px; }
+@media (prefers-reduced-motion: reduce) { .disc.spin { animation: none; } .ring .fg { transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="16.5" cy="16" r="2.6" fill="currentColor"/></svg>
-      Orecchio Fino
-    </div>
-    <div class="score" id="score" hidden>Punti <b id="scoreN">0</b></div>
+    <div class="brand">Orecchio Fino<small>Stereo &middot; 33&#8531; giri</small></div>
+    <div class="score" id="score" hidden>Punti<b id="scoreN">0</b></div>
   </header>
+  <div class="board" id="board" hidden></div>
   <main id="stage" class="stack"></main>
   <footer id="foot" hidden><button class="btn ghost small" data-act="logout">Esci da Spotify</button></footer>
 </div>
@@ -109,11 +150,13 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
   "use strict";
 
   var SCOPES = "streaming user-read-email user-read-private playlist-read-private playlist-read-collaborative user-modify-playback-state user-read-playback-state";
-  var TITLE_MAX = 100, TITLE_MIN = 40, LISTEN_COST = 20, BONUS = 50;
+  var TITLE_MAX = 100, TITLE_MIN = 40, LISTEN_COST = 20, BONUS = 50, ORDER_PER = 15;
   var REDIRECT = location.origin + location.pathname;
+  var PC = ["#F2793F", "#4FB7AE", "#F2B83D", "#E88AA3"];
+  var STEPS = [[1, 3, 5], [3, 5, 10]];
 
-  var stage = document.getElementById("stage");
-  var scoreBox = document.getElementById("score"), scoreN = document.getElementById("scoreN"), foot = document.getElementById("foot");
+  var stage = document.getElementById("stage"), scoreBox = document.getElementById("score"), scoreN = document.getElementById("scoreN");
+  var foot = document.getElementById("foot"), boardEl = document.getElementById("board");
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -123,14 +166,12 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
 
   var token = { access: lsGet("of_access"), refresh: lsGet("of_refresh"), exp: parseInt(lsGet("of_exp") || "0", 10) };
   var me = null, player = null, deviceId = null, sdkPromise = null, stopTimer = null;
-  var STEPS = [[1, 3, 5], [3, 5, 10]];
-  var st = { mode: 0, rounds: 8, playlists: [], pool: [], plName: "", g: null };
-  function clipSecs(listens) { var s = STEPS[st.mode]; return s[Math.min(Math.max(listens, 1), s.length) - 1]; }
+  var st = { mode: "solo", players: 2, names: ["", "", "", ""], steps: 0, rounds: 8, per: 4, ordering: 1, playlists: [], pool: [], plName: "", g: null };
+  function clipSecs(listens) { var s = STEPS[st.steps]; return s[Math.min(Math.max(listens, 1), s.length) - 1]; }
 
   // ---------- Accesso a Spotify (PKCE, nessun server) ----------
   function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
   function b64url(buf) { var s = ""; new Uint8Array(buf).forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-
   async function login() {
     var verifier = rand(48), state = rand(8);
     var challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
@@ -204,115 +245,167 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
   }
   function label(t) { return t.name + " — " + t.artists.map(function (a) { return a.name; }).join(", "); }
   function yearOf(t) { var y = parseInt(((t.album && t.album.release_date) || "").slice(0, 4), 10); return isNaN(y) ? null : y; }
+  function distinctYears() { var s = {}; st.pool.forEach(function (t) { var y = yearOf(t); if (y) s[y] = 1; }); return Object.keys(s).length; }
+  function canOrder() { return distinctYears() >= 4; }
 
-  // ---------- Schermate ----------
-  function show(html, opts) { opts = opts || {}; stage.innerHTML = html; scoreBox.hidden = !opts.score; foot.hidden = !opts.foot; }
+  // ---------- Struttura comune ----------
+  function renderBoard(on) {
+    var g = st.g;
+    if (!on || !g || g.P < 2) { boardEl.hidden = true; boardEl.innerHTML = ""; return; }
+    var pi = g.i % g.P;
+    boardEl.innerHTML = g.names.map(function (n, i) { return '<div class="chip' + (i === pi ? " on" : "") + '" style="background:' + PC[i] + '">' + esc(n) + ' <span>' + g.scores[i] + '</span></div>'; }).join("");
+    boardEl.hidden = false;
+  }
+  function show(html, o) { o = o || {}; stage.innerHTML = html; scoreBox.hidden = !o.score; foot.hidden = !o.foot; renderBoard(!!o.board); }
+  function seg(act, items, sel) { return '<div class="seg">' + items.map(function (it) { return '<button data-act="' + act + '" data-v="' + it[0] + '" aria-pressed="' + (String(sel) === String(it[0])) + '">' + it[1] + '</button>'; }).join("") + '</div>'; }
+  function optBtn(act, k, html, cls, dis, key) { return '<button class="opt ' + (cls || "") + '" data-act="' + act + '" data-i="' + k + '"' + (dis ? " disabled" : "") + '><span class="key">' + (key || "A" + (k + 1)) + '</span><span class="txt">' + html + '</span></button>'; }
+  function turnBanner(g) { if (g.P < 2) return ""; var pi = g.i % g.P; return '<div class="turn" style="--pc:' + PC[pi] + '"><i></i>Tocca a <b>' + esc(g.names[pi]) + '</b></div>'; }
+  function progress(g) { return '<div class="progress"><span>Round ' + (g.i + 1) + ' di ' + g.rounds.length + '</span><div class="bar"><i style="width:' + (g.i / g.rounds.length * 100) + '%"></i></div></div>'; }
 
+  // ---------- Schermate di accesso ----------
   function viewSetup(err) {
-    show('<h1>Collega il gioco a Spotify</h1>' +
-      '<p class="lead">Serve una sola volta. Ti servono due minuti e il tuo account Premium.</p>' +
-      '<div class="card stack"><ol class="steps">' +
+    show('<h1>Collega il gioco a Spotify</h1><p class="lead">Serve una sola volta. Ti servono due minuti e il tuo account Premium.</p>' +
+      '<div class="sleeve"><ol class="steps">' +
       '<li>Apri <b>developer.spotify.com/dashboard</b> e accedi con il tuo account Spotify.</li>' +
-      '<li>Premi <b>Create app</b>. Nome e descrizione a piacere. In <b>Redirect URI</b> incolla esattamente questo indirizzo e premi Add:<br><span class="mono" id="redir">' + esc(REDIRECT) + '</span></li>' +
+      '<li>Premi <b>Create app</b>. Nome e descrizione a piacere. In <b>Redirect URI</b> incolla esattamente questo indirizzo e premi Add:<br><span class="mono">' + esc(REDIRECT) + '</span></li>' +
       '<li>Tra le API da usare spunta <b>Web API</b> e <b>Web Playback SDK</b>, accetta le condizioni e salva.</li>' +
       '<li>Apri le impostazioni dell\'app, copia il <b>Client ID</b> e incollalo qui sotto.</li></ol>' +
-      '<label class="label" for="cid">Client ID</label><input type="text" id="cid" autocomplete="off" spellcheck="false" placeholder="es. 3f9a1c0e2b7d4e5f8a6b9c0d1e2f3a4b" value="' + esc(lsGet("of_client") || "") + '">' +
+      '<label class="kicker" for="cid">Client ID</label><input type="text" id="cid" autocomplete="off" spellcheck="false" placeholder="32 caratteri, cifre e lettere" value="' + esc(lsGet("of_client") || "") + '">' +
       (err ? '<p class="error">' + esc(err) + '</p>' : '') +
-      '<button class="btn" data-act="saveid">Salva e accedi</button></div>' +
-      '<p class="hint">Se il Client ID è già inserito e l\'accesso fallisce, controlla che l\'indirizzo qui sopra sia identico a quello registrato su Spotify.</p>');
+      '<button class="btn" data-act="saveid">Salva e accedi</button>' +
+      '<p class="hint">Se l\'accesso fallisce, controlla che l\'indirizzo qui sopra sia identico a quello registrato su Spotify.</p></div>');
   }
   function viewLogin() {
-    show('<h1>Indovina le tue canzoni.</h1><p class="lead">Il gioco suona qualche secondo di un punto a caso dei brani di una tua playlist. Tu indovini titolo e artista, poi l\'anno di uscita.</p>' +
-      '<button class="btn" data-act="login">Accedi con Spotify</button>' +
-      '<button class="btn ghost small" data-act="changeid">Cambia Client ID</button>');
+    show('<h1>Indovina le tue canzoni.</h1><p class="lead">Il disco gira, tu ascolti pochi secondi di un brano della tua playlist e indovini. Da solo o a turni con gli amici.</p>' +
+      '<div class="row"><button class="btn" data-act="login">Accedi con Spotify</button><button class="btn ghost small" data-act="changeid">Cambia Client ID</button></div>');
   }
   function viewLoading(msg) { show('<p class="lead">' + esc(msg) + '</p>', { foot: true }); }
   function viewError(msg) { show('<h2>Qualcosa non va</h2><p class="error">' + esc(msg) + '</p><button class="btn" data-act="home">Riprova</button>', { foot: true }); }
 
   function viewPlaylists() {
-    var h = '<h1>Scegli una playlist</h1><p class="lead">Compaiono le playlist che hai creato tu o a cui collabori.</p><div class="opts">';
+    var h = '<h1>Scegli un disco</h1><p class="lead">Compaiono le playlist che hai creato tu o a cui collabori.</p><div class="sleeve"><div class="kicker">Le tue playlist</div><div class="opts">';
     st.playlists.forEach(function (p, i) {
       var n = p.items && typeof p.items.total === "number" ? p.items.total : (p.tracks && p.tracks.total);
-      h += '<button class="opt" data-act="pl" data-i="' + i + '"><span class="key">' + (i + 1) + '</span><span class="txt">' + esc(p.name || "Senza nome") + (n != null ? '<small>' + n + ' brani</small>' : '') + '</span></button>';
+      h += optBtn("pl", i, esc(p.name || "Senza nome") + (n != null ? '<small>' + n + ' brani</small>' : ''), "", false, ("0" + (i + 1)).slice(-2));
     });
     if (!st.playlists.length) h += '<p class="hint">Non ho trovato playlist tue. Creane una su Spotify con almeno 10 brani e ricarica la pagina.</p>';
-    show(h + '</div>', { foot: true });
+    show(h + '</div></div>', { foot: true });
   }
 
   function viewSettings() {
-    var maxR = Math.min(st.pool.length, 20);
-    var rounds = [8, 12, 20].filter(function (n) { return n <= maxR; }); if (!rounds.length || rounds.indexOf(maxR) < 0 && maxR < 8) rounds.push(maxR);
-    if (rounds.indexOf(st.rounds) < 0) st.rounds = rounds[rounds.length - 1];
-    var h = '<h1>' + esc(st.plName) + '</h1><p class="lead">' + st.pool.length + ' brani utilizzabili.</p><div class="card stack">' +
-      '<div class="stack"><span class="label">Durata degli ascolti</span><div class="seg">' +
-      STEPS.map(function (s, k) { return '<button data-act="clip" data-v="' + k + '" aria-pressed="' + (st.mode === k) + '">' + s.join(" · ") + ' secondi</button>'; }).join("") + '</div>' +
-      '<p class="hint">Il primo ascolto dura ' + STEPS[st.mode][0] + ' s, il secondo ' + STEPS[st.mode][1] + ' s, dal terzo in poi ' + STEPS[st.mode][2] + ' s.</p></div>' +
-      '<div class="stack"><span class="label">Numero di brani</span><div class="seg">' +
-      rounds.map(function (n) { return '<button data-act="rounds" data-v="' + n + '" aria-pressed="' + (st.rounds === n) + '">' + n + '</button>'; }).join("") + '</div></div>' +
-      '<p class="hint">Titolo giusto: 100 punti al primo ascolto, 20 in meno per ogni riascolto (minimo 40). Anno giusto: 50 punti.</p></div>' +
-      '<div class="seg"><button class="btn" data-act="go">Inizia la partita</button><button class="btn ghost" data-act="home">Cambia playlist</button></div>';
+    var versus = st.mode === "versus", P = st.players, pool = st.pool.length, canOrd = canOrder();
+    var counts = versus ? [3, 4, 5].filter(function (k) { return k * P <= pool; }) : [8, 12, 20].filter(function (n) { return n <= pool; });
+    if (!counts.length) counts = [versus ? Math.max(1, Math.floor(pool / P)) : pool];
+    var key = versus ? "per" : "rounds";
+    if (counts.indexOf(st[key]) < 0) st[key] = counts[counts.length - 1];
+    var h = '<h1>' + esc(st.plName) + '</h1><p class="lead">' + pool + ' brani utilizzabili.</p><div class="sleeve">' +
+      '<div class="kicker">Modalità</div>' + seg("mode", [["solo", "Da solo"], ["versus", "Sfida a turni"]], st.mode);
+    if (versus) {
+      h += '<div class="kicker">Giocatori</div>' + seg("players", [[2, "2"], [3, "3"], [4, "4"]], P);
+      for (var i = 0; i < P; i++) h += '<div class="pname"><i class="dot" style="background:' + PC[i] + '"></i><input type="text" id="pn' + i + '" maxlength="16" placeholder="Giocatore ' + (i + 1) + '" value="' + esc(st.names[i] || "") + '"></div>';
+      h += '<p class="hint">Si gioca da un solo dispositivo: passatevi il telefono.</p>';
+    }
+    h += '<div class="kicker">' + (versus ? "Brani a testa" : "Numero di brani") + '</div>' + seg(versus ? "per" : "rounds", counts.map(function (n) { return [n, n]; }), st[key]);
+    h += '<div class="kicker">Durata degli ascolti</div>' + seg("steps", STEPS.map(function (s, k) { return [k, s.join(" · ") + " secondi"]; }), st.steps) +
+      '<p class="hint">Il primo ascolto dura ' + STEPS[st.steps][0] + ' s, il secondo ' + STEPS[st.steps][1] + ' s, dal terzo in poi ' + STEPS[st.steps][2] + ' s.</p>';
+    if (canOrd) h += '<div class="kicker">Finale &laquo;Rimetti in ordine&raquo;</div>' + seg("ordopt", [[1, "Sì"], [0, "No"]], st.ordering);
+    h += '<p class="hint">Titolo giusto: 100 punti al primo ascolto, 20 in meno per ogni riascolto (minimo 40). Anno giusto: 50 punti.' + (canOrd ? ' Ordine: 15 punti per ogni brano al posto giusto.' : '') + '</p></div>' +
+      '<div class="row"><button class="btn" data-act="go">Metti il disco</button><button class="btn ghost" data-act="home">Cambia playlist</button></div>';
     show(h, { foot: true });
   }
 
-  function optBtn(act, k, html, cls, dis) { return '<button class="opt ' + (cls || "") + '" data-act="' + act + '" data-i="' + k + '"' + (dis ? " disabled" : "") + '><span class="key">' + "ABCD".charAt(k) + '</span><span class="txt">' + html + '</span></button>'; }
+  // ---------- Schermate di gioco ----------
+  function discHtml(t, revealed) {
+    var img = revealed && t && t.album && t.album.images && (t.album.images[1] || t.album.images[0]);
+    return '<div class="deck"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="57"/><circle class="fg" id="ringfg" cx="60" cy="60" r="57" pathLength="100"/></svg>' +
+      '<div class="disc" id="disc"><div class="label"' + (img ? ' style="background-image:url(\'' + esc(img.url) + '\')"' : "") + '>' + (img ? "" : '<span class="l1">Lato A</span><b>?</b>') + '</div></div></div>';
+  }
 
   function viewQuestion() {
-    var g = st.g, r = g.cur, t = r.track;
-    scoreBox.hidden = false; scoreN.textContent = g.score; foot.hidden = false;
-    var answered = g.stage !== "title";
-    var h = '<div class="progress"><span>Brano ' + (g.i + 1) + ' di ' + g.rounds.length + '</span><div class="bar"><i style="width:' + (g.i / g.rounds.length * 100) + '%"></i></div></div>';
-    h += '<div class="card"><div class="player"><button class="play" id="play" data-act="play" aria-label="Ascolta">' +
-      '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>' +
-      '<div class="meta"><b id="pl1"></b><span id="pl2"></span></div></div><div class="clip"><i id="clipbar"></i></div></div>';
-    h += '<div class="stack"><div class="q">Che canzone è?</div><div class="opts" id="titleOpts">';
+    var g = st.g, r = g.cur, t = r.track, answered = g.stage !== "title";
+    var h = progress(g) + turnBanner(g) + discHtml(t, answered) +
+      '<button class="play" id="play" data-act="play"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span><span class="t"><span id="pl1"></span><span id="pl2"></span></span></button>';
+    h += '<div class="sleeve"><div class="kicker">Lato A &middot; titolo e artista</div><div class="q">Che canzone è?</div><div class="opts" id="titleOpts">';
     r.titleOpts.forEach(function (o, k) {
-      var cls = ""; if (answered) { if (o.ok) cls = "correct"; else if (r.picked === k) cls = "wrong"; }
-      h += optBtn("pick", k, esc(o.t), cls, true);
+      var cls = "", key = null;
+      if (answered) { if (o.ok) { cls = "correct"; key = "✓"; } else if (r.picked === k) { cls = "wrong"; key = "✕"; } }
+      h += optBtn("pick", k, esc(o.t), cls, true, key);
     });
-    h += '</div>' + (!answered ? '<p class="hint" id="pickHint"></p>' : '') + '</div>';
+    h += '</div>' + (!answered ? '<p class="hint" id="pickHint" aria-live="polite"></p>' : '') + '</div>';
     if (answered) {
-      var ok = r.titleOpts[r.picked].ok;
-      var img = t.album && t.album.images && (t.album.images[1] || t.album.images[0]);
-      h += '<div class="card stack" id="reveal"><div class="verdict ' + (ok ? "ok" : "ko") + '">' + (ok ? "Esatto! +" + r.titlePts + " punti" : "Non era questo.") + '</div>' +
-        '<div class="reveal">' + (img ? '<img src="' + esc(img.url) + '" alt="">' : '') + '<div><div class="t">' + esc(t.name) + '</div><div class="c">' + esc(t.artists.map(function (a) { return a.name; }).join(", ")) + (t.album ? ' &middot; ' + esc(t.album.name) : '') + '</div></div></div></div>';
+      var ok = r.titleOpts[r.picked].ok, img = t.album && t.album.images && (t.album.images[1] || t.album.images[0]);
+      h += '<div class="sleeve" id="reveal"><div class="verdict ' + (ok ? "ok" : "ko") + '">' + (ok ? "Esatto! +" + r.titlePts + " punti" : "Non era questo.") + '</div>' +
+        '<div class="reveal">' + (img ? '<img src="' + esc(img.url) + '" alt="">' : "") + '<div><div class="t">' + esc(t.name) + '</div><div class="c">' + esc(t.artists.map(function (a) { return a.name; }).join(", ")) + (t.album ? " &middot; " + esc(t.album.name) : "") + '</div></div></div></div>';
       if (r.year) {
-        h += '<div class="stack"><div class="q">In che anno è uscito l\'album?</div><div class="opts">';
+        h += '<div class="sleeve"><div class="kicker">Lato B &middot; domanda bonus</div><div class="q">In che anno è uscito l\'album?</div><div class="opts">';
         r.yearOpts.forEach(function (y, k) {
-          var cls = ""; if (g.stage === "done") { if (y === r.year) cls = "correct"; else if (r.yPicked === k) cls = "wrong"; }
-          h += optBtn("year", k, String(y), cls, g.stage === "done");
+          var cls = "", key = null;
+          if (g.stage === "done") { if (y === r.year) { cls = "correct"; key = "✓"; } else if (r.yPicked === k) { cls = "wrong"; key = "✕"; } }
+          h += optBtn("year", k, String(y), cls, g.stage === "done", key);
         });
-        h += '</div></div>';
+        h += '</div>';
+        if (g.stage === "done") { var yok = r.yearOpts[r.yPicked] === r.year; h += '<div class="verdict ' + (yok ? "ok" : "ko") + '">' + (yok ? "Giusto! +" + BONUS + " punti" : "Era il " + r.year + ".") + '</div>'; }
+        h += '</div>';
       }
     }
-    if (g.stage === "done") {
-      if (r.year) { var yok = r.yearOpts[r.yPicked] === r.year; h += '<div class="card"><div class="verdict ' + (yok ? "ok" : "ko") + '">' + (yok ? "Giusto! +" + BONUS + " punti" : "Era il " + r.year + ".") + '</div></div>'; }
-      h += '<button class="btn" data-act="next">' + (g.i + 1 < g.rounds.length ? "Prossimo brano" : "Vedi il risultato") + '</button>';
-    }
-    show(h, { score: true, foot: true }); scoreN.textContent = g.score;
+    if (g.stage === "done") h += '<button class="btn" data-act="next">' + (g.i + 1 < g.rounds.length ? "Prossimo disco" : "Vedi il risultato") + '</button>';
+    show(h, { score: g.P < 2, board: g.P > 1, foot: true }); scoreN.textContent = g.scores[0];
     syncPlay();
   }
 
+  function viewOrder() {
+    var g = st.g, r = g.cur, done = g.stage === "done";
+    var h = progress(g) + turnBanner(g) + '<div class="sleeve"><div class="kicker">Finale</div><div class="q">Rimetti in ordine</div>' +
+      '<p class="hint">Tocca i brani dal più vecchio al più recente, in base all\'anno di uscita dell\'album.</p><div class="opts">';
+    r.items.forEach(function (t, k) {
+      var pos = r.taps.indexOf(k), cls = "", key = pos >= 0 ? String(pos + 1) : "·";
+      if (done) { cls = pos === r.rank[k] ? "correct" : "wrong"; } else if (pos >= 0) cls = "picked";
+      h += optBtn("otap", k, esc(label(t)) + (done ? "<small>" + yearOf(t) + "</small>" : ""), cls, done || pos >= 0, key);
+    });
+    h += '</div>';
+    if (!done && r.taps.length) h += '<button class="btn ghost small" data-act="oreset">Ricomincia</button>';
+    h += '</div>';
+    if (done) {
+      var right = r.items.filter(function (t, k) { return r.taps.indexOf(k) === r.rank[k]; }).length;
+      var ordered = r.rank.map(function (rk, k) { return [rk, r.items[k]]; }).sort(function (a, b) { return a[0] - b[0]; });
+      h += '<div class="sleeve" id="reveal"><div class="verdict ' + (right === 4 ? "ok" : "ko") + '">' + right + ' su 4 al posto giusto' + (r.pts ? " &middot; +" + r.pts + " punti" : "") + '</div><div class="kicker">Ordine giusto</div><ul class="sorted">' +
+        ordered.map(function (x) { return '<li><span class="y">' + yearOf(x[1]) + '</span><span>' + esc(label(x[1])) + '</span></li>'; }).join("") + '</ul></div>' +
+        '<button class="btn" data-act="next">' + (g.i + 1 < g.rounds.length ? "Prossimo disco" : "Vedi il risultato") + '</button>';
+    }
+    show(h, { score: g.P < 2, board: g.P > 1, foot: true }); scoreN.textContent = g.scores[0];
+  }
+
   function syncPlay() {
-    var g = st.g; if (!g) return;
+    var g = st.g; if (!g || !g.cur || g.cur.type !== "song") return;
     var btn = document.getElementById("play"); if (!btn) return;
     var r = g.cur, answered = g.stage !== "title";
-    btn.disabled = g.playing;
-    document.getElementById("pl1").textContent = g.playing ? "In riproduzione" : ((r.listens ? "Riascolta" : "Ascolta") + " · " + clipSecs(r.listens + 1) + " s");
+    btn.disabled = g.playing || answered && false;
+    document.getElementById("pl1").textContent = g.playing ? "In riproduzione" : (r.listens ? "Riascolta" : "Ascolta") + " · " + clipSecs(r.listens + 1) + " s";
     document.getElementById("pl2").textContent = r.listens ? "Ascolti: " + r.listens : "Nessun ascolto ancora";
+    var d = document.getElementById("disc"); if (d) d.classList.toggle("spin", g.playing);
     var can = !answered && r.listens > 0 && !g.playing;
     var o = document.querySelectorAll("#titleOpts .opt"); for (var i = 0; i < o.length; i++) o[i].disabled = !can;
-    var hnt = document.getElementById("pickHint");
-    if (hnt) hnt.textContent = g.err ? g.err : (g.playing ? "" : (r.listens ? "" : "Premi play per ascoltare, poi scegli."));
+    var hn = document.getElementById("pickHint");
+    if (hn) hn.textContent = g.err ? g.err : (g.playing ? "" : (r.listens ? "" : "Premi play per ascoltare, poi scegli."));
   }
 
   function viewEnd() {
-    var g = st.g, max = g.rounds.length * (TITLE_MAX + BONUS), key = "of_best";
-    var prev = parseInt(lsGet(key) || "0", 10), isBest = g.score > prev; if (isBest) lsSet(key, String(g.score));
-    var pct = g.score / max, rank = pct >= .8 ? "Orecchio assoluto" : pct >= .55 ? "Ascoltatore attento" : pct >= .3 ? "Fan della domenica" : "Playlist da riascoltare";
-    var h = '<div class="stack"><span class="rank">' + rank + '</span><div class="big">' + g.score + ' <small>/ ' + max + '</small></div><p class="lead">' + (isBest && prev ? "Nuovo record personale." : prev ? "Il tuo record è " + prev + "." : "Primo punteggio registrato.") + '</p></div><div class="card"><ul class="recap">';
-    g.results.forEach(function (x) { h += '<li><span class="tt">' + esc(x.title) + '</span><span class="pp' + (x.pts ? "" : " zero") + '">' + (x.pts ? "+" + x.pts : "0") + '</span></li>'; });
-    show(h + '</ul></div><div class="seg"><button class="btn" data-act="go">Gioca ancora</button><button class="btn ghost" data-act="home">Cambia playlist</button></div>', { foot: true });
-    window.scrollTo(0, 0);
+    var g = st.g;
+    if (g.P < 2) {
+      var max = g.songs * (TITLE_MAX + BONUS) + g.ordCount * ORDER_PER * 4, pct = Math.min(1, g.scores[0] / max);
+      var prev = parseInt(lsGet("of_best_pct") || "0", 10), now = Math.round(pct * 100), isBest = now > prev; if (isBest) lsSet("of_best_pct", String(now));
+      var rank = pct >= .8 ? "Orecchio assoluto" : pct >= .55 ? "Ascoltatore attento" : pct >= .3 ? "Fan della domenica" : "Disco da riascoltare";
+      var h = '<div class="stack"><span class="rank">' + rank + '</span><div class="big">' + g.scores[0] + ' <small>/ ' + max + '</small></div><p class="lead">' + (isBest && prev ? "Nuovo record personale: " + now + "%." : prev ? "Il tuo record è " + prev + "%." : "Primo punteggio registrato.") + '</p></div>';
+    } else {
+      var order = g.names.map(function (n, i) { return { n: n, i: i, s: g.scores[i] }; }).sort(function (a, b) { return b.s - a.s; });
+      var winners = order.filter(function (x) { return x.s === order[0].s; });
+      var h = '<div class="stack"><span class="rank">Classifica finale</span><h1>' + (winners.length === 1 ? "Vince " + esc(winners[0].n) : "Pareggio tra " + winners.map(function (w) { return esc(w.n); }).join(" e ")) + '</h1></div><ul class="podium">' +
+        order.map(function (x, k) { return '<li style="background:' + PC[x.i] + '"><span class="pos">' + (k + 1) + '</span><span class="nm">' + esc(x.n) + '</span><span class="pts">' + x.s + '</span></li>'; }).join("") + '</ul>';
+    }
+    h += '<div class="sleeve"><div class="kicker">Tracklist della partita</div><ul class="recap">' + g.results.map(function (x) {
+      return '<li><span class="tt">' + (g.P > 1 ? '<i class="dot" style="background:' + PC[x.p] + ';margin-right:8px"></i>' : "") + esc(x.title) + '</span><span class="pp' + (x.pts ? "" : " zero") + '">' + (x.pts ? "+" + x.pts : "0") + '</span></li>';
+    }).join("") + '</ul></div><div class="row"><button class="btn" data-act="go">Gioca ancora</button><button class="btn ghost" data-act="home">Cambia playlist</button></div>';
+    show(h, { foot: true }); window.scrollTo(0, 0);
   }
 
   // ---------- Partita ----------
@@ -320,18 +413,39 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
     var others = shuffle(st.pool.filter(function (t) { return t.uri !== track.uri; })).slice(0, 3).map(function (t) { return { t: label(t), ok: false }; });
     var year = yearOf(track), yearOpts = null;
     if (year) {
-      var now = new Date().getFullYear(), ys = [year];
-      shuffle([-12, -8, -5, -3, -2, -1, 1, 2, 3, 5, 8, 12]).forEach(function (d) { var y = year + d; if (ys.length < 4 && y <= now && y >= 1950 && ys.indexOf(y) < 0) ys.push(y); });
+      var cur = new Date().getFullYear(), ys = [year];
+      shuffle([-12, -8, -5, -3, -2, -1, 1, 2, 3, 5, 8, 12]).forEach(function (d) { var y = year + d; if (ys.length < 4 && y <= cur && y >= 1950 && ys.indexOf(y) < 0) ys.push(y); });
       yearOpts = ys.sort(function (a, b) { return a - b; });
     }
-    var dur = track.duration_ms || 180000, clip = Math.max.apply(null, STEPS[st.mode]) * 1000;
+    var dur = track.duration_ms || 180000, clip = Math.max.apply(null, STEPS[st.steps]) * 1000;
     var lo = Math.floor(dur * 0.08), hi = Math.max(lo, Math.floor(dur * 0.7) - clip);
-    return { track: track, pos: lo + Math.floor(Math.random() * (hi - lo + 1)), titleOpts: shuffle(others.concat([{ t: label(track), ok: true }])), year: year, yearOpts: yearOpts, listens: 0, picked: null, yPicked: null, titlePts: 0, yearPts: 0 };
+    return { type: "song", track: track, pos: lo + Math.floor(Math.random() * (hi - lo + 1)), titleOpts: shuffle(others.concat([{ t: label(track), ok: true }])), year: year, yearOpts: yearOpts, listens: 0, picked: null, yPicked: null, titlePts: 0, yearPts: 0 };
   }
-  function nextQuestion() {
-    var g = st.g; stopClip(); g.cur = g.rounds[g.i]; g.stage = "title"; g.playing = false; g.err = "";
-    viewQuestion(); window.scrollTo(0, 0);
+  function makeOrder() {
+    var seen = {}, picked = [];
+    shuffle(st.pool).forEach(function (t) { var y = yearOf(t); if (y && !seen[y] && picked.length < 4) { seen[y] = 1; picked.push(t); } });
+    if (picked.length < 4) return null;
+    var sorted = picked.slice().sort(function (a, b) { return yearOf(a) - yearOf(b); }), items = shuffle(picked);
+    return { type: "order", items: items, rank: items.map(function (t) { return sorted.indexOf(t); }), taps: [], pts: 0 };
   }
+  function buildGame() {
+    var P = st.mode === "versus" ? st.players : 1, songs = P > 1 ? st.per * P : st.rounds;
+    var rounds = shuffle(st.pool).slice(0, songs).map(makeRound), orders = [];
+    if (st.ordering && canOrder()) {
+      var n = P > 1 ? P : (songs >= 12 ? 2 : 1);
+      for (var k = 0; k < n; k++) { var o = makeOrder(); if (o) orders.push(o); }
+      if (P > 1 && orders.length !== P) orders = [];
+    }
+    var names = [], scores = [];
+    for (var i = 0; i < P; i++) { names.push((st.names[i] || "").trim() || "Giocatore " + (i + 1)); scores.push(0); }
+    return { rounds: rounds.concat(orders), i: 0, P: P, names: names, scores: scores, results: [], stage: "", playing: false, err: "", cur: null, songs: rounds.length, ordCount: orders.length };
+  }
+  function nextRound() {
+    var g = st.g; stopClip(); g.cur = g.rounds[g.i]; g.playing = false; g.err = "";
+    if (g.cur.type === "order") { g.stage = "order"; viewOrder(); } else { g.stage = "title"; viewQuestion(); }
+    window.scrollTo(0, 0);
+  }
+  function stopClip() { clearTimeout(stopTimer); try { if (player) player.pause(); } catch (e) {} if (st.g) st.g.playing = false; }
   async function waitPlaying(uri, pos) {
     // Aspetta che Spotify stia davvero suonando, così anche 1 secondo dura 1 secondo.
     for (var n = 0; n < 30; n++) {
@@ -339,42 +453,42 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
       await new Promise(function (res) { setTimeout(res, 100); });
     }
   }
-  function stopClip() { clearTimeout(stopTimer); try { if (player) player.pause(); } catch (e) {} if (st.g) st.g.playing = false; }
-
   async function playClip() {
     var g = st.g, r = g.cur; if (g.playing) return;
     g.err = ""; g.playing = true; r.listens++; var secs = clipSecs(r.listens); syncPlay();
-    var bar = document.getElementById("clipbar");
+    var ring = document.getElementById("ringfg");
     try {
       await api("/me/player/play?device_id=" + encodeURIComponent(deviceId), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uris: [r.track.uri], position_ms: r.pos }) });
       await waitPlaying(r.track.uri, r.pos);
-      if (bar) { bar.style.transition = "none"; bar.style.width = "0"; void bar.offsetWidth; bar.style.transition = "width " + secs + "s linear"; bar.style.width = "100%"; }
+      if (ring) { ring.style.transition = "none"; ring.style.strokeDashoffset = "100"; ring.getBoundingClientRect(); ring.style.transition = "stroke-dashoffset " + secs + "s linear"; ring.style.strokeDashoffset = "0"; }
       clearTimeout(stopTimer);
-      stopTimer = setTimeout(function () { try { player.pause(); } catch (e) {} g.playing = false; if (bar) { bar.style.transition = "none"; bar.style.width = "0"; } syncPlay(); }, secs * 1000);
+      stopTimer = setTimeout(function () { try { player.pause(); } catch (e) {} g.playing = false; if (ring) { ring.style.transition = "none"; ring.style.strokeDashoffset = "100"; } syncPlay(); }, secs * 1000);
     } catch (e) {
       g.playing = false; r.listens = Math.max(0, r.listens - 1);
       g.err = e.status === 404 ? "Il player di Spotify non risponde. Riprova tra un attimo." : "Non riesco a far partire il brano (" + (e.status || e.message) + ").";
       syncPlay();
     }
   }
-
   async function startGame() {
     try {
-      viewLoading("Preparo il player…");
+      viewLoading("Preparo il giradischi…");
       await loadSdk();
       await api("/me/player", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device_ids: [deviceId], play: false }) });
     } catch (e) {
       return viewError(e.message === "premium" ? "Il tuo account non è Premium, quindi il player nel browser non può partire." : "Il player di Spotify non si avvia (" + e.message + "). Ricarica la pagina e riprova.");
     }
-    var picked = shuffle(st.pool).slice(0, st.rounds);
-    st.g = { rounds: picked.map(makeRound), i: 0, score: 0, results: [], stage: "title", playing: false, err: "" };
-    nextQuestion();
+    st.g = buildGame(); nextRound();
   }
+  function finishRound(g, title, pts, pi) { g.results.push({ title: title, pts: pts, p: pi }); }
 
   // ---------- Eventi ----------
+  document.addEventListener("input", function (ev) {
+    var m = /^pn(\d)$/.exec(ev.target.id || ""); if (m) st.names[parseInt(m[1], 10)] = ev.target.value;
+  });
   document.addEventListener("click", async function (ev) {
     var b = ev.target.closest("[data-act]"); if (!b || b.disabled) return;
-    var act = b.getAttribute("data-act"), i = parseInt(b.getAttribute("data-i"), 10), v = parseInt(b.getAttribute("data-v"), 10), g = st.g;
+    var act = b.getAttribute("data-act"), vs = b.getAttribute("data-v"), v = parseInt(vs, 10), i = parseInt(b.getAttribute("data-i"), 10), g = st.g;
+    var pi = g ? g.i % g.P : 0;
     if (act === "saveid") {
       var id = (document.getElementById("cid").value || "").trim();
       if (!/^[0-9a-f]{32}$/i.test(id)) return viewSetup("Il Client ID dovrebbe essere di 32 caratteri tra cifre e lettere a-f. Ricontrollalo.");
@@ -383,29 +497,42 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
     else if (act === "login") login();
     else if (act === "changeid") viewSetup();
     else if (act === "logout") logout();
-    else if (act === "home") { stopClip(); afterLogin(); }
+    else if (act === "home") { stopClip(); st.g = null; afterLogin(); }
     else if (act === "pl") {
       var p = st.playlists[i]; st.plName = p.name || "Playlist"; viewLoading("Leggo i brani di «" + st.plName + "»…");
       try { st.pool = await loadTracks(p.id); } catch (e) { return viewError(e.status === 403 ? "Spotify non mi lascia leggere questa playlist. Puoi usare solo playlist tue o in collaborazione." : "Non riesco a leggere la playlist (" + (e.status || e.message) + ")."); }
       if (st.pool.length < 4) return viewError("Servono almeno 4 brani utilizzabili. In questa playlist ne ho trovati " + st.pool.length + ".");
       viewSettings();
     }
-    else if (act === "clip") { st.mode = v; viewSettings(); }
+    else if (act === "mode") { st.mode = vs; viewSettings(); }
+    else if (act === "players") { st.players = v; viewSettings(); }
     else if (act === "rounds") { st.rounds = v; viewSettings(); }
-    else if (act === "go") { if (player && player.activateElement) player.activateElement(); startGame(); }
+    else if (act === "per") { st.per = v; viewSettings(); }
+    else if (act === "steps") { st.steps = v; viewSettings(); }
+    else if (act === "ordopt") { st.ordering = v; viewSettings(); }
+    else if (act === "go") { st.g = null; if (player && player.activateElement) player.activateElement(); startGame(); }
     else if (act === "play") playClip();
     else if (act === "pick") {
       var r = g.cur; stopClip(); r.picked = i;
-      if (r.titleOpts[i].ok) { r.titlePts = Math.max(TITLE_MIN, TITLE_MAX - LISTEN_COST * (r.listens - 1)); g.score += r.titlePts; }
-      if (!r.year) { g.stage = "done"; g.results.push({ title: r.track.name, pts: r.titlePts }); } else g.stage = "bonus";
+      if (r.titleOpts[i].ok) { r.titlePts = Math.max(TITLE_MIN, TITLE_MAX - LISTEN_COST * (r.listens - 1)); g.scores[pi] += r.titlePts; }
+      if (!r.year) { g.stage = "done"; finishRound(g, r.track.name, r.titlePts, pi); } else g.stage = "bonus";
       viewQuestion(); var e1 = document.getElementById("reveal"); if (e1) e1.scrollIntoView({ block: "nearest" });
     }
     else if (act === "year") {
-      var r2 = g.cur; r2.yPicked = i; if (r2.yearOpts[i] === r2.year) { r2.yearPts = BONUS; g.score += BONUS; }
-      g.stage = "done"; g.results.push({ title: r2.track.name, pts: r2.titlePts + r2.yearPts }); viewQuestion();
+      var r2 = g.cur; r2.yPicked = i; if (r2.yearOpts[i] === r2.year) { r2.yearPts = BONUS; g.scores[pi] += BONUS; }
+      g.stage = "done"; finishRound(g, r2.track.name, r2.titlePts + r2.yearPts, pi); viewQuestion();
       var e2 = document.querySelector(".btn[data-act=next]"); if (e2) e2.scrollIntoView({ block: "nearest" });
     }
-    else if (act === "next") { g.i++; if (g.i < g.rounds.length) nextQuestion(); else { stopClip(); viewEnd(); } }
+    else if (act === "otap") {
+      var r3 = g.cur; if (r3.taps.indexOf(i) >= 0) return; r3.taps.push(i);
+      if (r3.taps.length === 4) {
+        var right = r3.items.filter(function (t, k) { return r3.taps.indexOf(k) === r3.rank[k]; }).length;
+        r3.pts = right * ORDER_PER; g.scores[pi] += r3.pts; g.stage = "done"; finishRound(g, "Rimetti in ordine", r3.pts, pi);
+      }
+      viewOrder(); if (g.stage === "done") { var e3 = document.getElementById("reveal"); if (e3) e3.scrollIntoView({ block: "nearest" }); }
+    }
+    else if (act === "oreset") { g.cur.taps = []; viewOrder(); }
+    else if (act === "next") { g.i++; if (g.i < g.rounds.length) nextRound(); else { stopClip(); viewEnd(); } }
   });
 
   // ---------- Avvio ----------
@@ -422,7 +549,6 @@ footer { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; }
       viewError("Non riesco a parlare con Spotify (" + (e.status || e.message) + ").");
     }
   }
-
   async function boot() {
     var q = new URLSearchParams(location.search);
     if (q.get("error")) { history.replaceState({}, "", REDIRECT); return viewSetup("Spotify ha annullato l'accesso (" + q.get("error") + ")."); }
