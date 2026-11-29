@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Orecchio Fino Spotify</title>
+<title>Cum Laude Live</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Figtree:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;0,800;1,800&display=swap">
 <style>
 /* Tema: festa di laurea. Blu accademico, oro e pergamena; schede incorniciate come diplomi, nastro rosso sul pulsante, vinile con il tocco sull'etichetta. */
@@ -93,6 +93,10 @@ ol.steps { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .play .t { display: flex; flex-direction: column; line-height: 1.2; }
 .play #pl1 { font-size: 1.08rem; }
 .play #pl2 { font-family: var(--label); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+.twin { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.play.sm { padding: 10px 20px 10px 10px; }
+.play.sm .ico { width: 40px; height: 40px; }
+.play .ab { font-family: var(--display); font-weight: 800; font-size: 1.3rem; }
 .play:disabled { opacity: .75; cursor: default; box-shadow: none; }
 
 /* Elenco risposte */
@@ -102,6 +106,8 @@ ol.steps { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .opts > .opt:last-child { border-bottom: 0; }
 .opt .key { font-family: var(--label); font-weight: 700; color: var(--gold-d); width: 2.1em; flex: none; text-align: center; }
 .opt .txt { min-width: 0; overflow-wrap: anywhere; }
+.opt small.d { font-family: var(--body); font-weight: 400; letter-spacing: 0; font-size: .9rem; }
+.opt b { font-weight: 700; }
 .opt small { display: block; color: var(--ink-2); font-size: .85rem; font-family: var(--label); font-weight: 700; letter-spacing: .06em; }
 .opt:hover:not(:disabled) { background: rgba(216, 169, 42, .3); }
 .opt:disabled { cursor: default; color: var(--ink-2); }
@@ -149,7 +155,7 @@ footer { margin-top: 34px; }
   <header>
     <div class="brand">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 7 2.5 17.5 24 28l21.5-10.5z" fill="currentColor"/><path d="M12 25v8.5c0 3.2 5.4 6 12 6s12-2.800 12-6V25l-12 5.800z" fill="currentColor" opacity=".72"/><path d="M42 19v13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="42" cy="34.500" r="2.500" fill="currentColor"/></svg>
-      <div><div class="bn">Orecchio Fino</div><small id="sub">Sessione di laurea</small></div>
+      <div><div class="bn">Cum Laude Live</div><small id="sub">Sessione di laurea</small></div>
     </div>
     <div class="score" id="score" hidden>CFU<b id="scoreN">0</b></div>
   </header>
@@ -187,7 +193,7 @@ footer { margin-top: 34px; }
 
   var token = { access: lsGet("of_access"), refresh: lsGet("of_refresh"), exp: parseInt(lsGet("of_exp") || "0", 10) };
   var me = null, player = null, deviceId = null, sdkPromise = null, stopTimer = null;
-  var st = { mode: "solo", players: 2, names: ["", "", "", ""], steps: 0, rounds: 8, per: 4, ordering: 1, playlists: [], pool: [], plName: "", g: null };
+  var st = { cat: "classic", mode: "solo", players: 2, names: ["", "", "", ""], steps: 0, rounds: 8, per: 4, ordering: 1, playlists: [], pool: [], plName: "", g: null };
   function clipSecs(listens) { var s = STEPS[st.steps]; return s[Math.min(Math.max(listens, 1), s.length) - 1]; }
 
   // ---------- Accesso a Spotify (PKCE, nessun server) ----------
@@ -230,7 +236,7 @@ footer { margin-top: 34px; }
     if (sdkPromise) return sdkPromise;
     sdkPromise = new Promise(function (resolve, reject) {
       window.onSpotifyWebPlaybackSDKReady = function () {
-        player = new Spotify.Player({ name: "Orecchio Fino", volume: 0.8, getOAuthToken: function (cb) { ensureToken().then(function () { cb(token.access); }); } });
+        player = new Spotify.Player({ name: "Cum Laude Live", volume: 0.8, getOAuthToken: function (cb) { ensureToken().then(function () { cb(token.access); }); } });
         player.addListener("ready", function (d) { deviceId = d.device_id; resolve(deviceId); });
         player.addListener("account_error", function () { reject(new Error("premium")); });
         player.addListener("authentication_error", function () { reject(new Error("auth")); });
@@ -268,6 +274,25 @@ footer { margin-top: 34px; }
   function yearOf(t) { var y = parseInt(((t.album && t.album.release_date) || "").slice(0, 4), 10); return isNaN(y) ? null : y; }
   function distinctYears() { var s = {}; st.pool.forEach(function (t) { var y = yearOf(t); if (y) s[y] = 1; }); return Object.keys(s).length; }
   function canOrder() { return distinctYears() >= 4; }
+  function albumKey(t) { return t.album ? (t.album.id || t.album.name) : null; }
+  function albumLabel(t) { var a = t.album, art = (a && a.artists && a.artists[0] && a.artists[0].name) || t.artists[0].name; return a.name + " \u2014 " + art; }
+  function distinctAlbums() { var s = {}; st.pool.forEach(function (t) { var k = t.album && t.album.name ? albumKey(t) : null; if (k) s[k] = 1; }); return Object.keys(s).length; }
+  var CATS = [
+    { id: "classic", name: "Indovina la canzone", desc: "Ascolti un estratto e indovini titolo e artista, poi l'anno dell'album." },
+    { id: "album", name: "Di che album è?", desc: "Ascolti un estratto e scegli l'album da cui viene." },
+    { id: "pair", name: "Più vecchia o più nuova?", desc: "Ascolti due estratti e dici quale è uscito prima." },
+    { id: "intro", name: "Intro lampo e finale a sorpresa", desc: "Solo i primi secondi, oppure solo gli ultimi, del brano." },
+    { id: "mix", name: "Sessione mista", desc: "Tutte le prove a rotazione, per una serata senza pause." }
+  ];
+  function catById(id) { return CATS.filter(function (c) { return c.id === id; })[0]; }
+  function catOk(id) { return id === "album" ? distinctAlbums() >= 4 : id === "pair" ? distinctYears() >= 2 : true; }
+  function catWhy(id) { return id === "album" ? "Servono almeno 4 album diversi: in questa playlist ne ho trovati " + distinctAlbums() + "." : "Servono brani con almeno 2 anni di uscita diversi."; }
+  function usesOrder(id) { return id === "classic" || id === "mix"; }
+  function scoreText(id) {
+    if (id === "album") return "Album giusto: 100 CFU al primo ascolto, 20 in meno per ogni riascolto (minimo 40).";
+    if (id === "pair") return "Risposta giusta: 100 CFU ascoltando A e B una volta ciascuno, 20 in meno per ogni ascolto extra (minimo 40).";
+    return "Titolo giusto: 100 CFU al primo ascolto, 20 in meno per ogni riascolto (minimo 40). Anno giusto: 50 CFU." + (id === "mix" ? " Album e confronti valgono 100 CFU come i titoli." : "");
+  }
 
   // ---------- Struttura comune ----------
   function confetti(n) {
@@ -322,13 +347,23 @@ footer { margin-top: 34px; }
     show(h + '</div></div>', { foot: true });
   }
 
+  function viewCategories() {
+    var h = '<h1>Scegli la prova</h1><p class="lead">' + esc(st.plName) + ' &middot; ' + st.pool.length + ' brani.</p><div class="sleeve"><div class="kicker">Categorie</div><div class="opts">';
+    CATS.forEach(function (c, i) {
+      var ok = catOk(c.id);
+      h += optBtn("cat", i, '<b>' + esc(c.name) + '</b><small class="d">' + esc(ok ? c.desc : catWhy(c.id)) + '</small>', "", !ok, ("0" + (i + 1)).slice(-2));
+    });
+    show(h + '</div></div><button class="btn ghost" data-act="home">Cambia playlist</button>', { foot: true });
+  }
+
+  function units() { return st.cat === "pair" ? Math.floor(st.pool.length / 2) : st.pool.length; }
   function viewSettings() {
-    var versus = st.mode === "versus", P = st.players, pool = st.pool.length, canOrd = canOrder();
-    var counts = versus ? [3, 4, 5].filter(function (k) { return k * P <= pool; }) : [8, 12, 20].filter(function (n) { return n <= pool; });
-    if (!counts.length) counts = [versus ? Math.max(1, Math.floor(pool / P)) : pool];
+    var versus = st.mode === "versus", P = st.players, u = units(), canOrd = usesOrder(st.cat) && canOrder();
+    var counts = versus ? [3, 4, 5].filter(function (k) { return k * P <= u; }) : [8, 12, 20].filter(function (n) { return n <= u; });
+    if (!counts.length) counts = [versus ? Math.max(1, Math.floor(u / P)) : Math.max(1, u)];
     var key = versus ? "per" : "rounds";
     if (counts.indexOf(st[key]) < 0) st[key] = counts[counts.length - 1];
-    var h = '<h1>' + esc(st.plName) + '</h1><p class="lead">' + pool + ' brani utilizzabili.</p><div class="sleeve">' +
+    var h = '<h1>' + esc(catById(st.cat).name) + '</h1><p class="lead">' + esc(st.plName) + ' &middot; ' + st.pool.length + ' brani.</p><div class="sleeve">' +
       '<div class="kicker">Modalità</div>' + seg("mode", [["solo", "Da solo"], ["versus", "Sfida a turni"]], st.mode);
     if (versus) {
       h += '<div class="kicker">Candidati</div>' + seg("players", [[2, "2"], [3, "3"], [4, "4"]], P);
@@ -336,11 +371,11 @@ footer { margin-top: 34px; }
       h += '<p class="hint">Si gioca da un solo dispositivo: passatevi il telefono.</p>';
     }
     h += '<div class="kicker">' + (versus ? "Esami a testa" : "Numero di esami") + '</div>' + seg(versus ? "per" : "rounds", counts.map(function (n) { return [n, n]; }), st[key]);
-    h += '<div class="kicker">Durata degli ascolti</div>' + seg("steps", STEPS.map(function (s, k) { return [k, s.join(" · ") + " secondi"]; }), st.steps) +
-      '<p class="hint">Il primo ascolto dura ' + STEPS[st.steps][0] + ' s, il secondo ' + STEPS[st.steps][1] + ' s, dal terzo in poi ' + STEPS[st.steps][2] + ' s.</p>';
+    h += '<div class="kicker">Durata degli ascolti</div>' + seg("steps", STEPS.map(function (s, k) { return [k, s.join(" \u00b7 ") + " secondi"]; }), st.steps) +
+      '<p class="hint">Il primo ascolto dura ' + STEPS[st.steps][0] + ' s, il secondo ' + STEPS[st.steps][1] + ' s, dal terzo in poi ' + STEPS[st.steps][2] + ' s.' + (st.cat === "pair" ? " Vale per ciascuno dei due brani." : "") + '</p>';
     if (canOrd) h += '<div class="kicker">Prova scritta &laquo;Rimetti in ordine&raquo;</div>' + seg("ordopt", [[1, "Sì"], [0, "No"]], st.ordering);
-    h += '<p class="hint">Titolo giusto: 100 CFU al primo ascolto, 20 in meno per ogni riascolto (minimo 40). Anno giusto: 50 CFU.' + (canOrd ? ' Prova scritta: 15 CFU per ogni brano al posto giusto.' : '') + '</p></div>' +
-      '<div class="row"><button class="btn" data-act="go">Inizia l\'esame</button><button class="btn ghost" data-act="home">Cambia playlist</button></div>';
+    h += '<p class="hint">' + scoreText(st.cat) + (canOrd ? ' Prova scritta: 15 CFU per ogni brano al posto giusto.' : '') + '</p></div>' +
+      '<div class="row"><button class="btn" data-act="go">Inizia l\'esame</button><button class="btn ghost" data-act="cats">Cambia categoria</button></div>';
     show(h, { foot: true });
   }
 
@@ -355,7 +390,8 @@ footer { margin-top: 34px; }
     var g = st.g, r = g.cur, t = r.track, answered = g.stage !== "title";
     var h = progress(g) + turnBanner(g) + discHtml(t, answered) +
       '<button class="play" id="play" data-act="play"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span><span class="t"><span id="pl1"></span><span id="pl2"></span></span></button>';
-    h += '<div class="sleeve"><div class="kicker">Prova orale &middot; titolo e artista</div><div class="q">Che canzone è?</div><div class="opts" id="titleOpts">';
+    var KICK = { classic: "Prova orale &middot; titolo e artista", intro: "Intro lampo &middot; solo l'inizio del brano", finale: "Finale a sorpresa &middot; solo gli ultimi secondi", album: "Prova orale &middot; album" };
+    h += '<div class="sleeve"><div class="kicker">' + KICK[r.variant] + '</div><div class="q">' + (r.variant === "album" ? "Da quale album viene?" : "Che canzone è?") + '</div><div class="opts" id="titleOpts">';
     r.titleOpts.forEach(function (o, k) {
       var cls = "", key = null;
       if (answered) { if (o.ok) { cls = "correct"; key = "✓"; } else if (r.picked === k) { cls = "wrong"; key = "✕"; } }
@@ -383,6 +419,27 @@ footer { margin-top: 34px; }
     syncPlay();
   }
 
+  function viewPair() {
+    var g = st.g, r = g.cur, done = g.stage === "done";
+    var h = progress(g) + turnBanner(g) + discHtml(null, false) + '<div class="twin">' +
+      [0, 1].map(function (w) { return '<button class="play sm" id="play' + w + '" data-act="play" data-w="' + w + '"><span class="ico"><b class="ab">' + "AB".charAt(w) + '</b></span><span class="t"><span id="pl1_' + w + '"></span><span id="pl2_' + w + '"></span></span></button>'; }).join("") + '</div>';
+    h += '<div class="sleeve"><div class="kicker">Prova orale &middot; confronto</div><div class="q">Quale è uscita prima?</div><div class="opts" id="titleOpts">';
+    ["A", "B"].forEach(function (l, k) {
+      var cls = "", key = l;
+      if (done) { if (k === r.answer) { cls = "correct"; key = "\u2713"; } else if (r.picked === k) { cls = "wrong"; key = "\u2715"; } }
+      h += optBtn("ppick", k, l + " è uscita prima", cls, true, key);
+    });
+    h += '</div>' + (!done ? '<p class="hint" id="pickHint" aria-live="polite"></p>' : '') + '</div>';
+    if (done) {
+      var ok = r.picked === r.answer, order = [0, 1].sort(function (a, b) { return yearOf(r.clips[a].track) - yearOf(r.clips[b].track); });
+      h += '<div class="sleeve" id="reveal"><div class="verdict ' + (ok ? "ok" : "ko") + '">' + (ok ? "Esatto! +" + r.pts + " CFU" : "Non era questa. Rimandato a settembre.") + '</div><div class="kicker">Dal più vecchio al più recente</div><ul class="sorted">' +
+        order.map(function (w) { var t = r.clips[w].track; return '<li><span class="y">' + yearOf(t) + '</span><span>' + "AB".charAt(w) + ' &middot; ' + esc(label(t)) + '</span></li>'; }).join("") + '</ul></div>' +
+        '<button class="btn" data-act="next">' + (g.i + 1 < g.rounds.length ? "Prossimo esame" : "Proclamazione") + '</button>';
+    }
+    show(h, { score: g.P < 2, board: g.P > 1, foot: true }); scoreN.textContent = g.scores[0];
+    syncPlay();
+  }
+
   function viewOrder() {
     var g = st.g, r = g.cur, done = g.stage === "done";
     var h = progress(g) + turnBanner(g) + '<div class="sleeve"><div class="kicker">Prova scritta</div><div class="q">Rimetti in ordine</div>' +
@@ -406,23 +463,36 @@ footer { margin-top: 34px; }
   }
 
   function syncPlay() {
-    var g = st.g; if (!g || !g.cur || g.cur.type !== "song") return;
+    var g = st.g; if (!g || !g.cur) return;
+    var r = g.cur, answered = g.stage !== "title", d = document.getElementById("disc");
+    if (d) d.classList.toggle("spin", g.playing);
+    var hn = document.getElementById("pickHint");
+    if (r.type === "pair") {
+      [0, 1].forEach(function (w) {
+        var c = r.clips[w], b = document.getElementById("play" + w); if (!b) return;
+        b.disabled = g.playing;
+        document.getElementById("pl1_" + w).textContent = g.playing && g.w === w ? "In riproduzione" : (c.listens ? "Riascolta" : "Ascolta") + " \u00b7 " + clipSecs(c.listens + 1) + " s";
+        document.getElementById("pl2_" + w).textContent = c.listens ? "Ascolti: " + c.listens : "Mai ascoltato";
+      });
+      var canP = !answered && r.clips[0].listens > 0 && r.clips[1].listens > 0 && !g.playing;
+      var op = document.querySelectorAll("#titleOpts .opt"); for (var j = 0; j < op.length; j++) op[j].disabled = !canP;
+      if (hn) hn.textContent = g.err ? g.err : (g.playing ? "" : (canP ? "" : "Ascolta A e B almeno una volta, poi scegli."));
+      return;
+    }
+    if (r.type !== "song") return;
     var btn = document.getElementById("play"); if (!btn) return;
-    var r = g.cur, answered = g.stage !== "title";
     btn.disabled = g.playing;
-    document.getElementById("pl1").textContent = g.playing ? "In riproduzione" : (r.listens ? "Riascolta" : "Ascolta") + " · " + clipSecs(r.listens + 1) + " s";
+    document.getElementById("pl1").textContent = g.playing ? "In riproduzione" : (r.listens ? "Riascolta" : "Ascolta") + " \u00b7 " + clipSecs(r.listens + 1) + " s";
     document.getElementById("pl2").textContent = r.listens ? "Ascolti: " + r.listens : "Nessun ascolto ancora";
-    var d = document.getElementById("disc"); if (d) d.classList.toggle("spin", g.playing);
     var can = !answered && r.listens > 0 && !g.playing;
     var o = document.querySelectorAll("#titleOpts .opt"); for (var i = 0; i < o.length; i++) o[i].disabled = !can;
-    var hn = document.getElementById("pickHint");
     if (hn) hn.textContent = g.err ? g.err : (g.playing ? "" : (r.listens ? "" : "Premi play per ascoltare, poi scegli."));
   }
 
   function viewEnd() {
     var g = st.g, h;
     if (g.P < 2) {
-      var max = g.songs * (TITLE_MAX + BONUS) + g.ordCount * ORDER_PER * 4, pct = Math.min(1, g.scores[0] / max);
+      var max = g.max, pct = Math.min(1, g.scores[0] / max);
       var voto = Math.round(pct * 110), lode = pct >= .97;
       var prev = parseInt(lsGet("of_best_pct") || "0", 10), now = Math.round(pct * 100), isBest = now > prev; if (isBest) lsSet("of_best_pct", String(now));
       var rank = lode ? "Dignità di stampa" : pct >= .8 ? "Laureato col sorriso" : pct >= .55 ? "Laureato, ma con fatica" : pct >= .3 ? "Fuoricorso, ma ci credi" : "Rimandato a settembre";
@@ -438,45 +508,90 @@ footer { margin-top: 34px; }
     }
     h += '<div class="sleeve"><div class="kicker">Libretto degli esami</div><ul class="recap">' + g.results.map(function (x) {
       return '<li><span class="tt">' + (g.P > 1 ? '<i class="dot" style="background:' + PC[x.p] + ';margin-right:8px"></i>' : "") + esc(x.title) + '</span><span class="pp' + (x.pts ? "" : " zero") + '">' + (x.pts ? "+" + x.pts : "0") + '</span></li>';
-    }).join("") + '</ul></div><div class="row"><button class="btn" data-act="go">Nuova sessione</button><button class="btn ghost" data-act="home">Cambia playlist</button></div>';
+    }).join("") + '</ul></div><div class="row"><button class="btn" data-act="go">Nuova sessione</button><button class="btn ghost" data-act="cats">Cambia categoria</button><button class="btn ghost" data-act="home">Cambia playlist</button></div>';
     show(h, { foot: true }); window.scrollTo(0, 0);
   }
 
   // ---------- Partita ----------
-  function makeRound(track) {
+  function randPos(track) {
+    var dur = track.duration_ms || 180000, maxc = Math.max.apply(null, STEPS[st.steps]) * 1000;
+    var lo = Math.floor(dur * 0.08), hi = Math.max(lo, Math.floor(dur * 0.7) - maxc);
+    return lo + Math.floor(Math.random() * (hi - lo + 1));
+  }
+  function makeRound(track, variant) {
+    var dur = track.duration_ms || 180000, maxc = Math.max.apply(null, STEPS[st.steps]) * 1000;
+    var pos = variant === "intro" ? 0 : variant === "finale" ? Math.max(0, dur - maxc - 6000) : randPos(track);
+    var r = { type: "song", variant: variant, track: track, pos: pos, listens: 0, picked: null, yPicked: null, titlePts: 0, yearPts: 0, year: null, yearOpts: null };
+    if (variant === "album") {
+      var sk = {}, sl = {}, opts = [];
+      sk[albumKey(track)] = 1; sl[albumLabel(track)] = 1;
+      shuffle(st.pool).forEach(function (t) {
+        if (opts.length >= 3 || !t.album || !t.album.name) return;
+        var k = albumKey(t), l = albumLabel(t); if (sk[k] || sl[l]) return; sk[k] = 1; sl[l] = 1; opts.push({ t: l, ok: false });
+      });
+      r.titleOpts = shuffle(opts.concat([{ t: albumLabel(track), ok: true }])); r.max = TITLE_MAX;
+      return r;
+    }
     var others = shuffle(st.pool.filter(function (t) { return t.uri !== track.uri; })).slice(0, 3).map(function (t) { return { t: label(t), ok: false }; });
-    var year = yearOf(track), yearOpts = null;
+    var year = yearOf(track);
     if (year) {
       var cur = new Date().getFullYear(), ys = [year];
       shuffle([-12, -8, -5, -3, -2, -1, 1, 2, 3, 5, 8, 12]).forEach(function (d) { var y = year + d; if (ys.length < 4 && y <= cur && y >= 1950 && ys.indexOf(y) < 0) ys.push(y); });
-      yearOpts = ys.sort(function (a, b) { return a - b; });
+      r.year = year; r.yearOpts = ys.sort(function (a, b) { return a - b; });
     }
-    var dur = track.duration_ms || 180000, clip = Math.max.apply(null, STEPS[st.steps]) * 1000;
-    var lo = Math.floor(dur * 0.08), hi = Math.max(lo, Math.floor(dur * 0.7) - clip);
-    return { type: "song", track: track, pos: lo + Math.floor(Math.random() * (hi - lo + 1)), titleOpts: shuffle(others.concat([{ t: label(track), ok: true }])), year: year, yearOpts: yearOpts, listens: 0, picked: null, yPicked: null, titlePts: 0, yearPts: 0 };
+    r.titleOpts = shuffle(others.concat([{ t: label(track), ok: true }])); r.max = TITLE_MAX + (year ? BONUS : 0);
+    return r;
+  }
+  function makePair(used) {
+    var withY = shuffle(st.pool.filter(function (t) { return yearOf(t); }));
+    function find(src) { var a = src[0], b = src.filter(function (t) { return yearOf(t) !== yearOf(a); })[0]; return b ? [a, b] : null; }
+    var fresh = withY.filter(function (t) { return !used[t.uri]; });
+    var pr = (fresh.length >= 2 && find(fresh)) || find(withY);
+    used[pr[0].uri] = 1; used[pr[1].uri] = 1;
+    var clips = pr.map(function (t) { return { track: t, pos: randPos(t), listens: 0 }; });
+    return { type: "pair", clips: clips, answer: yearOf(clips[0].track) < yearOf(clips[1].track) ? 0 : 1, picked: null, pts: 0, max: TITLE_MAX };
   }
   function makeOrder() {
     var seen = {}, picked = [];
     shuffle(st.pool).forEach(function (t) { var y = yearOf(t); if (y && !seen[y] && picked.length < 4) { seen[y] = 1; picked.push(t); } });
     if (picked.length < 4) return null;
     var sorted = picked.slice().sort(function (a, b) { return yearOf(a) - yearOf(b); }), items = shuffle(picked);
-    return { type: "order", items: items, rank: items.map(function (t) { return sorted.indexOf(t); }), taps: [], pts: 0 };
+    return { type: "order", items: items, rank: items.map(function (t) { return sorted.indexOf(t); }), taps: [], pts: 0, max: ORDER_PER * 4 };
   }
   function buildGame() {
-    var P = st.mode === "versus" ? st.players : 1, songs = P > 1 ? st.per * P : st.rounds;
-    var rounds = shuffle(st.pool).slice(0, songs).map(makeRound), orders = [];
-    if (st.ordering && canOrder()) {
-      var n = P > 1 ? P : (songs >= 12 ? 2 : 1);
-      for (var k = 0; k < n; k++) { var o = makeOrder(); if (o) orders.push(o); }
+    var P = st.mode === "versus" ? st.players : 1, n = P > 1 ? st.per * P : st.rounds, cat = st.cat, seq = [], i;
+    if (cat === "intro") { for (i = 0; i < n; i++) seq.push(i % 2 ? "finale" : "intro"); seq = shuffle(seq); }
+    else if (cat === "mix") {
+      var vs = ["classic", "intro", "finale"]; if (catOk("album")) vs.push("album"); if (catOk("pair")) vs.push("pair");
+      vs = shuffle(vs); for (i = 0; i < n; i++) seq.push(vs[i % vs.length]); seq = shuffle(seq);
+    }
+    else for (i = 0; i < n; i++) seq.push(cat);
+    var deck = shuffle(st.pool), used = {}, rounds = [];
+    function nextTrack(ok) {
+      for (var tries = 0; tries < 2; tries++) {
+        while (deck.length) { var t = deck.pop(); if (!ok || ok(t)) return t; }
+        deck = shuffle(st.pool);
+      }
+      return st.pool[0];
+    }
+    var hasAlbum = function (t) { return t.album && t.album.name; };
+    seq.forEach(function (v) {
+      if (v === "pair") rounds.push(makePair(used));
+      else { var t = nextTrack(v === "album" ? hasAlbum : null); used[t.uri] = 1; rounds.push(makeRound(t, v)); }
+    });
+    var orders = [];
+    if (usesOrder(cat) && st.ordering && canOrder()) {
+      var m = P > 1 ? P : (n >= 12 ? 2 : 1);
+      for (var k = 0; k < m; k++) { var o = makeOrder(); if (o) orders.push(o); }
       if (P > 1 && orders.length !== P) orders = [];
     }
-    var names = [], scores = [];
-    for (var i = 0; i < P; i++) { names.push((st.names[i] || "").trim() || "Candidato " + (i + 1)); scores.push(0); }
-    return { rounds: rounds.concat(orders), i: 0, P: P, names: names, scores: scores, results: [], stage: "", playing: false, err: "", cur: null, songs: rounds.length, ordCount: orders.length };
+    var names = [], scores = [], all = rounds.concat(orders);
+    for (i = 0; i < P; i++) { names.push((st.names[i] || "").trim() || "Candidato " + (i + 1)); scores.push(0); }
+    return { rounds: all, i: 0, P: P, names: names, scores: scores, results: [], stage: "", playing: false, w: 0, err: "", cur: null, max: all.reduce(function (a, r) { return a + r.max; }, 0) };
   }
   function nextRound() {
     var g = st.g; stopClip(); g.cur = g.rounds[g.i]; g.playing = false; g.err = "";
-    if (g.cur.type === "order") { g.stage = "order"; viewOrder(); } else { g.stage = "title"; viewQuestion(); }
+    if (g.cur.type === "order") { g.stage = "order"; viewOrder(); } else if (g.cur.type === "pair") { g.stage = "title"; viewPair(); } else { g.stage = "title"; viewQuestion(); }
     window.scrollTo(0, 0);
   }
   function stopClip() { clearTimeout(stopTimer); try { if (player) player.pause(); } catch (e) {} if (st.g) st.g.playing = false; }
@@ -487,18 +602,19 @@ footer { margin-top: 34px; }
       await new Promise(function (res) { setTimeout(res, 100); });
     }
   }
-  async function playClip() {
+  async function playClip(w) {
     var g = st.g, r = g.cur; if (g.playing) return;
-    g.err = ""; g.playing = true; r.listens++; var secs = clipSecs(r.listens); syncPlay();
+    var c = r.type === "pair" ? r.clips[w] : r;
+    g.err = ""; g.playing = true; g.w = w; c.listens++; var secs = clipSecs(c.listens); syncPlay();
     var ring = document.getElementById("ringfg");
     try {
-      await api("/me/player/play?device_id=" + encodeURIComponent(deviceId), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uris: [r.track.uri], position_ms: r.pos }) });
-      await waitPlaying(r.track.uri, r.pos);
+      await api("/me/player/play?device_id=" + encodeURIComponent(deviceId), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uris: [c.track.uri], position_ms: c.pos }) });
+      await waitPlaying(c.track.uri, c.pos);
       if (ring) { ring.style.transition = "none"; ring.style.strokeDashoffset = "100"; ring.getBoundingClientRect(); ring.style.transition = "stroke-dashoffset " + secs + "s linear"; ring.style.strokeDashoffset = "0"; }
       clearTimeout(stopTimer);
       stopTimer = setTimeout(function () { try { player.pause(); } catch (e) {} g.playing = false; if (ring) { ring.style.transition = "none"; ring.style.strokeDashoffset = "100"; } syncPlay(); }, secs * 1000);
     } catch (e) {
-      g.playing = false; r.listens = Math.max(0, r.listens - 1);
+      g.playing = false; c.listens = Math.max(0, c.listens - 1);
       g.err = e.status === 404 ? "Il player di Spotify non risponde. Riprova tra un attimo." : "Non riesco a far partire il brano (" + (e.status || e.message) + ").";
       syncPlay();
     }
@@ -521,7 +637,7 @@ footer { margin-top: 34px; }
   });
   document.addEventListener("click", async function (ev) {
     var b = ev.target.closest("[data-act]"); if (!b || b.disabled) return;
-    var act = b.getAttribute("data-act"), vs = b.getAttribute("data-v"), v = parseInt(vs, 10), i = parseInt(b.getAttribute("data-i"), 10), g = st.g;
+    var act = b.getAttribute("data-act"), w = parseInt(b.getAttribute("data-w"), 10) || 0, vs = b.getAttribute("data-v"), v = parseInt(vs, 10), i = parseInt(b.getAttribute("data-i"), 10), g = st.g;
     var pi = g ? g.i % g.P : 0;
     if (act === "saveid") {
       var id = (document.getElementById("cid").value || "").trim();
@@ -536,8 +652,10 @@ footer { margin-top: 34px; }
       var p = st.playlists[i]; st.plName = p.name || "Playlist"; viewLoading("Leggo i brani di «" + st.plName + "»…");
       try { st.pool = await loadTracks(p.id); } catch (e) { return viewError(e.status === 403 ? "Spotify non mi lascia leggere questa playlist. Puoi usare solo playlist tue o in collaborazione." : "Non riesco a leggere la playlist (" + (e.status || e.message) + ")."); }
       if (st.pool.length < 4) return viewError("Servono almeno 4 brani utilizzabili. In questa playlist ne ho trovati " + st.pool.length + ".");
-      viewSettings();
+      viewCategories();
     }
+    else if (act === "cat") { st.cat = CATS[i].id; viewSettings(); }
+    else if (act === "cats") { stopClip(); st.g = null; viewCategories(); }
     else if (act === "mode") { st.mode = vs; viewSettings(); }
     else if (act === "players") { st.players = v; viewSettings(); }
     else if (act === "rounds") { st.rounds = v; viewSettings(); }
@@ -545,7 +663,13 @@ footer { margin-top: 34px; }
     else if (act === "steps") { st.steps = v; viewSettings(); }
     else if (act === "ordopt") { st.ordering = v; viewSettings(); }
     else if (act === "go") { st.g = null; if (player && player.activateElement) player.activateElement(); startGame(); }
-    else if (act === "play") playClip();
+    else if (act === "play") playClip(w);
+    else if (act === "ppick") {
+      var rp = g.cur; stopClip(); rp.picked = i;
+      if (i === rp.answer) { var tot = rp.clips[0].listens + rp.clips[1].listens; rp.pts = Math.max(TITLE_MIN, TITLE_MAX - LISTEN_COST * Math.max(0, tot - 2)); g.scores[pi] += rp.pts; }
+      g.stage = "done"; finishRound(g, rp.clips[0].track.name + " / " + rp.clips[1].track.name, rp.pts, pi);
+      viewPair(); var e4 = document.getElementById("reveal"); if (e4) e4.scrollIntoView({ block: "nearest" });
+    }
     else if (act === "pick") {
       var r = g.cur; stopClip(); r.picked = i;
       if (r.titleOpts[i].ok) { r.titlePts = Math.max(TITLE_MIN, TITLE_MAX - LISTEN_COST * (r.listens - 1)); g.scores[pi] += r.titlePts; }
